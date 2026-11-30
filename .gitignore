@@ -11,6 +11,30 @@ node_modules
 dist
 dist-ssr
 *.local
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local model and training data (keep large/private artifacts out of Git)
+/models/
+/datasets/
+/data/
+/outputs/
+/checkpoints/
 
 # Editor directories and files
 .vscode/*
