@@ -1,4 +1,4 @@
 transformers>=4.44
 peft>=0.12
-accelerate>=0.34
+accelerate>=1.16.0
 safetensors>=0.4
