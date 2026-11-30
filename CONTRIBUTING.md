@@ -42,7 +42,8 @@ Keep the version synchronized in `package.json`, `src-tauri/Cargo.toml`, and
 for compatible fixes and the minor version for feature releases while the app
 is pre-1.0. Create a version tag such as `v0.2.0` only after CI passes. The
 tag-triggered workflow builds platform installers and opens a draft
-pre-release; review the artifacts and release notes before publishing it.
+pre-release. Review its seven platform artifacts and release notes, then run
+the workflow manually with the reviewed tag to publish it.
 
 Morkbench is a desktop app, so its private npm package is not published to the
 npm registry. Release installers are distributed through GitHub Releases.

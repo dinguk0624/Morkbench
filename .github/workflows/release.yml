@@ -4,12 +4,19 @@ on:
   push:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Reviewed draft prerelease tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   verify:
+    if: github.event_name == 'push'
     name: Verify tagged source
     runs-on: ubuntu-24.04
     steps:
@@ -57,6 +64,7 @@ jobs:
         run: python3 -m py_compile src-tauri/resources/train_lora.py
 
   publish:
+    if: github.event_name == 'push'
     name: Build ${{ matrix.name }}
     needs: verify
     strategy:
@@ -126,3 +134,39 @@ jobs:
           prerelease: true
           generateReleaseNotes: true
           args: ${{ matrix.args }}
+
+  publish-release:
+    if: github.event_name == 'workflow_dispatch'
+    name: Publish reviewed draft release
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validate release assets and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "release_tag must be a semantic version tag (vX.Y.Z)." >&2
+            exit 1
+          fi
+
+          version="${RELEASE_TAG#v}"
+          release="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets)"
+          jq -e --arg v "$version" '
+            .isDraft and
+            .isPrerelease and
+            ([.assets[].name] as $assets |
+              [
+                "Morkbench_\($v)_aarch64.app.tar.gz",
+                "Morkbench_\($v)_aarch64.dmg",
+                "Morkbench_\($v)_amd64.deb",
+                "Morkbench_\($v)_x64-setup.exe",
+                "Morkbench_\($v)_x64.app.tar.gz",
+                "Morkbench_\($v)_x64.dmg",
+                "Morkbench_\($v)_x64_en-US.msi"
+              ] as $required |
+              all($required[]; . as $name | $assets | index($name) != null)
+            )
+          ' <<< "$release" > /dev/null
+
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
