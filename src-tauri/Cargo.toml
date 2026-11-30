@@ -1,6 +1,6 @@
 [package]
 name = "morkbench"
-version = "0.2.0"
+version = "0.2.1"
 description = "A local-first desktop workspace for model fine-tuning and document Q&A"
 edition = "2024"
 

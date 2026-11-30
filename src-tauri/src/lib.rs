@@ -88,10 +88,9 @@ fn system_memory() -> (Option<u64>, Option<u64>) {
     )
     .and_then(|output| {
         let (total, available) = output.trim().split_once(',')?;
-        Some((
-            total.trim().parse::<u64>().ok()?.checked_mul(1024)?,
-            available.trim().parse::<u64>().ok()?.checked_mul(1024)?,
-        ))
+        let total = total.trim().parse::<u64>().ok()?.checked_mul(1024)?;
+        let available = available.trim().parse::<u64>().ok()?.checked_mul(1024)?;
+        Some((Some(total), Some(available)))
     });
 
     values.unwrap_or((None, None))
